@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="assets/ghost.png">
+    <title>Paintball | Ultimate Paintball & Airsoft</title>
+    <!-- <title>Battle Arena | Ultimate Paintball & Airsoft</title> -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ff4d00', // Adrenaline Orange
+                        secondary: '#1a1a1a',
+                        dark: '#0f0f0f',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); }
+        
+        .dark .glass { background: rgba(0, 0, 0, 0.4); }
+    /* Prevent content from shifting under the fixed nav */
+body { padding-top: 80px; }
+
+/* Custom Scrollbar for the Sidebar */
+#mobile-menu::-webkit-scrollbar { width: 4px; }
+#mobile-menu::-webkit-scrollbar-thumb { background: #ff4d00; border-radius: 10px; }
+
+/* Smooth sidebar transition */
+#mobile-menu {
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-dark text-slate-900 dark:text-gray-100 transition-colors duration-300">
+ <nav id="navbar" class="fixed top-0 left-0 w-full h-20 z-[999] transition-all duration-300 bg-white dark:bg-black border-b border-gray-200 dark:border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex justify-between items-center gap-2">
+        
+        <a href="index.html" class="flex items-center gap-2 cursor-pointer group shrink-0">
+            <div class="w-9 h-9 md:w-10 md:h-10 bg-primary rounded-lg flex items-center justify-center text-white shadow-lg group-hover:rotate-12 transition-transform">
+                <i class="fas fa-crosshairs text-lg"></i>
+            </div>
+            <span class="text-xl md:text-2xl font-black tracking-tighter uppercase text-black dark:text-white">Battle<span class="text-primary">Arena</span></span>
+        </a>
+
+        <div class="hidden lg:flex items-center space-x-2 xl:space-x-4 font-bold uppercase text-[9px] xl:text-[11px] tracking-widest transition-all">
+            <div class="flex items-center space-x-2 xl:space-x-4">
+                <a href="index.html" class="nav-link relative text-black dark:text-white hover:text-primary transition-colors py-2 whitespace-nowrap">Home1</a>
+                <a href="home2.html" class="nav-link relative text-black dark:text-white hover:text-primary transition-colors py-2 whitespace-nowrap">Home2</a>
+                <a href="about.html" class="nav-link relative text-black dark:text-white hover:text-primary transition-colors py-2 whitespace-nowrap">About</a>
+                <a href="booking.html" class="nav-link relative text-black dark:text-white hover:text-primary transition-colors py-2 whitespace-nowrap">Book Now</a>
+                <a href="pricing.html" class="nav-link relative text-black dark:text-white hover:text-primary transition-colors py-2 whitespace-nowrap">Services</a>
+                <a href="gallery.html" class="nav-link relative text-black dark:text-white hover:text-primary transition-colors py-2 whitespace-nowrap">Gallery</a>
+                <a href="contact.html" class="nav-link relative text-black dark:text-white hover:text-primary transition-colors py-2 whitespace-nowrap">Contact</a>
+            </div>
+
+            <div class="flex items-center gap-2 xl:gap-4 ml-2">
+                <a href="login.html" class="px-3 xl:px-5 py-2 bg-primary text-white rounded-full hover:bg-orange-600 transition-all shadow-lg shadow-primary/20 active:scale-95 whitespace-nowrap">
+                    LOGIN
+                </a>
+
+                <div class="relative inline-block text-left shrink-0" id="desktop-dashboard-container">
+                    <button onclick="toggleDashboard()" class="flex items-center gap-2 bg-slate-100 dark:bg-white/5 px-3 py-2 rounded-full border border-gray-200 dark:border-white/10 hover:border-primary transition-all text-black dark:text-white font-bold">
+                        <i class="fas fa-user-circle text-base"></i>
+                        <span class="hidden xl:inline">Dashboard</span>
+                        <i id="dash-arrow" class="fas fa-chevron-down text-[8px] opacity-50 transition-transform"></i>
+                    </button>
+                    <div id="dash-menu" class="hidden absolute right-0 mt-2 w-52 bg-white dark:bg-secondary border border-gray-200 dark:border-white/10 rounded-xl shadow-2xl p-2">
+                        <a href="user.html" class="block px-4 py-3 hover:bg-primary/10 rounded-lg text-sm font-semibold text-black dark:text-white flex items-center">
+                            <i class="fas fa-user-shield mr-2 text-primary"></i> Player Profile
+                        </a>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 border-l border-gray-200 dark:border-white/20 pl-2 xl:pl-4">
+                    <button onclick="toggleTheme()" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-white/5 text-black dark:text-white hover:bg-primary transition">
+                        <i id="theme-icon" class="fas fa-moon text-xs"></i>
+                    </button>
+                    <button onclick="toggleRT()" class="text-[8px] font-black px-2 py-2 border border-gray-300 dark:border-white/20 text-black dark:text-white rounded hover:bg-primary transition-all uppercase whitespace-nowrap italic">LTR/RTL</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:hidden flex items-center gap-2 sm:gap-4">
+            <button onclick="toggleTheme()" class="p-2 text-black dark:text-white"><i id="theme-icon-mob" class="fas fa-moon"></i></button>
+            <button onclick="toggleSidebar()" class="text-primary w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-primary/10 rounded-xl active:scale-90 transition-transform">
+                <i class="fas fa-bars-staggered text-lg sm:text-xl"></i>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[9998] hidden transition-opacity duration-300"></div>
+
+<aside id="mobile-sidebar" class="fixed top-0 right-0 h-full w-[85%] sm:w-[350px] bg-white dark:bg-[#0a0a0a] z-[9999] shadow-2xl transform translate-x-full transition-transform duration-500 flex flex-col">
+    <div class="p-6 flex justify-between items-center border-b border-gray-200 dark:border-white/10">
+        <span class="text-xl font-black uppercase text-black dark:text-white italic">Battle<span class="text-primary">Arena</span></span>
+        <button onclick="toggleSidebar()" class="text-slate-500 text-3xl p-2">&times;</button>
+    </div>
+    
+    <div class="flex-1 overflow-y-auto p-6 space-y-4">
+        <nav class="space-y-3">
+            <a href="index.html" class="mobile-nav-link flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-700 text-white font-black uppercase italic text-xs tracking-widest hover:bg-primary transition-all">
+                Home1 <i class="fas fa-chevron-right text-primary"></i>
+            </a>
+            <a href="home2.html" class="mobile-nav-link flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-700 text-white font-black uppercase italic text-xs tracking-widest hover:bg-primary transition-all">
+                Home2 <i class="fas fa-chevron-right text-primary"></i>
+            </a>
+            <a href="about.html" class="mobile-nav-link flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-700 text-white font-black uppercase italic text-xs tracking-widest hover:bg-primary transition-all">
+                About <i class="fas fa-chevron-right text-primary"></i>
+            </a>
+            <a href="booking.html" class="mobile-nav-link flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-700 text-white font-black uppercase italic text-xs tracking-widest hover:bg-primary transition-all">
+                Book Now <i class="fas fa-bolt text-primary"></i>
+            </a>
+            <a href="pricing.html" class="mobile-nav-link flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-700 text-white font-black uppercase italic text-xs tracking-widest hover:bg-primary transition-all">
+                Services <i class="fas fa-chevron-right text-primary"></i>
+            </a>
+            <a href="gallery.html" class="mobile-nav-link flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-700 text-white font-black uppercase italic text-xs tracking-widest hover:bg-primary transition-all">
+                Gallery <i class="fas fa-chevron-right text-primary"></i>
+            </a>
+            <a href="contact.html" class="mobile-nav-link flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-700 text-white font-black uppercase italic text-xs tracking-widest hover:bg-primary transition-all">
+                Contact <i class="fas fa-chevron-right text-primary"></i>
+            </a>
+
+            <div class="relative">
+                <a href="user.html"> <button onclick="toggleMobileDropdown()" class="w-full flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-700 text-white font-black uppercase italic text-xs tracking-widest hover:bg-primary transition-all">
+                    <span class="flex items-center gap-3">
+                        <i class="fas fa-columns text-primary"></i> Dashboard
+                    </span>
+                    <i id="mobile-dash-arrow" class="fas fa-chevron-down text-primary transition-transform duration-300"></i>
+               </button> </a>
+
+               
+                <!-- <div id="mobile-dash-content" class="hidden mt-2 ml-4 space-y-2 border-l-2 border-primary/30 pl-4">
+                    <a href="/user.html" class="flex items-center gap-3 p-4 bg-slate-800 rounded-xl text-white font-bold text-[10px] uppercase tracking-widest hover:text-primary transition-colors">
+                        <i class="fas fa-user-circle text-primary"></i> User Profile
+                    </a>
+                </div> -->
+                 
+            </div>
+
+            <a href="login.html" class="block pt-4">
+                <button class="w-full py-5 bg-primary text-white font-black uppercase text-xs tracking-widest rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-transform flex items-center justify-center gap-3">
+                    <i class="fas fa-sign-in-alt"></i> LOGIN TO PORTAL
+                </button>
+            </a>
+
+            <div class="pt-6 border-t border-white/10">
+                <button onclick="toggleRT()" class="w-full py-4 bg-gray-100 dark:bg-white/5 text-black dark:text-white font-black uppercase text-[10px] tracking-[0.2em] rounded-xl hover:bg-primary transition-all">
+                    Switch LTR / RTL Mode
+                </button>
+            </div>
+        </nav>
+    </div>
+</aside>
+
+<style>
+    /* Desktop Active Link */
+.nav-link.active {
+    color: #ff4d00 !important;
+    font-weight: 900;
+}
+
+/* The orange underline for active desktop link */
+.nav-link.active::after {
+    width: 100% !important;
+    background-color: #ff4d00;
+}
+
+/* Mobile Sidebar Active Link */
+.mobile-nav-link.active {
+    background-color: #ff4d00 !important;
+    border-color: #ff4d00 !important;
+    color: white !important;
+}
+
+/* Ensures the icon inside the mobile active link also turns white */
+.mobile-nav-link.active i {
+    color: white !important;
+}
+    /* Desktop Hover & Active Effects */
+    .nav-link::after {
+        content: '';
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 0%;
+        height: 2px;
+        background-color: #ff4d00;
+        transition: width 0.3s ease;
+    }
+    .nav-link:hover::after, .nav-link.active::after {
+        width: 100%;
+    }
+    .nav-link.active { color: #ff4d00 !important; }
+
+    /* Mobile Active State */
+    .mobile-nav-link.active {
+        background: #ff4d00 !important;
+        border-color: #ff4d00 !important;
+    }
+
+    /* Prevent content shift */
+    .shrink-0 { flex-shrink: 0; }
+    .whitespace-nowrap { white-space: nowrap; }
+</style>
+<script>
+    const setActiveLinks = () => {
+    // 1. Get the current page URL path
+    const currentPath = window.location.pathname;
+    
+    // 2. Select all possible navigation links
+    const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
+    
+    navLinks.forEach(link => {
+        const linkPath = link.getAttribute('href');
+        
+        // Remove active class initially
+        link.classList.remove('active');
+        
+        // Match the path:
+        // Logic handles exact matches, root index, and relative paths
+        if (currentPath === linkPath || 
+            (currentPath === '/' && linkPath === '/index.html') ||
+            (currentPath.includes(linkPath) && linkPath !== '/')) {
+            link.classList.add('active');
+        }
+    });
+};
+
+// Integrate this into your existing initialization
+document.addEventListener('DOMContentLoaded', () => {
+    initializeSettings(); // Your existing theme/RTL init
+    setActiveLinks();     // Trigger the active state check
+});
+    // --- THEME LOGIC ---
+const toggleTheme = () => {
+    const html = document.documentElement;
+    html.classList.toggle('dark');
+    
+    const isDark = html.classList.contains('dark');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    updateIcons();
+};
+
+const updateIcons = () => {
+    const isDark = document.documentElement.classList.contains('dark');
+    const themeIcon = document.getElementById('theme-icon');
+    const themeIconMob = document.getElementById('theme-icon-mob');
+    
+    const iconClass = isDark ? 'fas fa-sun' : 'fas fa-moon';
+    
+    if (themeIcon) themeIcon.className = iconClass;
+    if (themeIconMob) themeIconMob.className = iconClass;
+};
+
+// --- DIRECTION (LTR/RTL) LOGIC ---
+const toggleRT = () => {
+    const html = document.documentElement;
+    const newDir = html.dir === 'rtl' ? 'ltr' : 'rtl';
+    
+    html.dir = newDir;
+    localStorage.setItem('direction', newDir);
+};
+
+// --- INITIALIZATION (ON PAGE LOAD) ---
+const initializeSettings = () => {
+    // 1. Load Theme
+    const savedTheme = localStorage.getItem('theme');
+    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    
+    if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+        document.documentElement.classList.add('dark');
+    } else {
+        document.documentElement.classList.remove('dark');
+    }
+
+    // 2. Load Direction
+    const savedDir = localStorage.getItem('direction');
+    if (savedDir) {
+        document.documentElement.dir = savedDir;
+    }
+
+    // 3. Update UI elements
+    updateIcons();
+};
+
+// Run initialization immediately
+initializeSettings();
+
+// --- SIDEBAR & DROPDOWN LOGIC ---
+function toggleSidebar() {
+    const sidebar = document.getElementById('mobile-sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    
+    const isClosed = sidebar.classList.contains('translate-x-full');
+    
+    sidebar.classList.toggle('translate-x-full', !isClosed);
+    overlay.classList.toggle('hidden', !isClosed);
+    document.body.style.overflow = isClosed ? 'hidden' : 'auto';
+}
+
+function toggleDashboard() {
+    const menu = document.getElementById('dash-menu');
+    const arrow = document.getElementById('dash-arrow');
+    menu.classList.toggle('hidden');
+    arrow.classList.toggle('rotate-180');
+}
+</script>
+<!-- <section id="booking-hero" class="relative py-24 px-4 bg-slate-50 dark:bg-[#0a0a0a] overflow-hidden cursor-default transition-colors duration-500">
+    
+    <div class="absolute inset-0 pointer-events-none opacity-20 dark:opacity-40">
+        <div class="absolute inset-0" 
+             style="background-image: linear-gradient(rgba(255,77,0,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,77,0,0.1) 1px, transparent 1px); background-size: 50px 50px;">
+        </div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] border border-primary/20 rounded-full animate-[ping_10s_linear_infinite]"></div>
+    </div>
+
+    <div id="hero-glow" class="fixed pointer-events-none w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] z-0 -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 opacity-0 group-hover:opacity-100"></div>
+
+    <div class="max-w-4xl mx-auto text-center relative z-10" id="booking-header-content">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 border border-primary/30 rounded-full mb-8 backdrop-blur-sm group hover:bg-primary/20 transition-all duration-300">
+            <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+            </span>
+            <span class="text-[10px] font-black uppercase tracking-[0.3em] text-primary">System Online: Area-51</span>
+        </div>
+
+        <h2 class="text-5xl md:text-7xl font-black uppercase italic tracking-tighter mb-8 dark:text-white leading-[0.9] select-none">
+            Book Your <br>
+            <span class="text-primary relative inline-block group">
+                Battle Experience
+                <span class="absolute -bottom-2 left-0 w-0 h-2 bg-primary/30 transition-all duration-700 group-hover:w-full -skew-x-12"></span>
+            </span>
+        </h2>
+
+        <div class="p-6 rounded-2xl border border-transparent hover:border-white/10 hover:bg-white/5 transition-all duration-500">
+            <p class="text-gray-600 dark:text-gray-400 text-lg md:text-xl leading-relaxed font-medium italic">
+                Ready to <span class="text-black dark:text-white font-black underline decoration-primary underline-offset-4">step into the battlefield?</span> Secure your slot in just a few clicks. Choose your package, pick your time, and prepare for deployment.
+            </p>
+        </div>
+
+        <div class="mt-12 flex justify-center opacity-50 hover:opacity-100 transition-opacity">
+            <div class="flex flex-col items-center gap-2">
+                <span class="text-[8px] font-black uppercase tracking-[0.4em] text-gray-500">Initiate Mission</span>
+                <i class="fas fa-chevron-down text-primary animate-bounce"></i>
+            </div>
+        </div>
+    </div>
+</section> -->
+<section id="hero" class="relative h-[85vh] flex items-center justify-center overflow-hidden bg-black">
+    <div class="absolute inset-0 z-0">
+        <div class="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black opacity-90 z-10"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-black to-black z-10"></div>
+        <img src="assets/img2" 
+             class="w-full h-full object-cover opacity-60 scale-105 animate-[pulse_8s_infinite]" 
+             alt="VR Indoor Gaming">
+    </div>
+
+    <div class="relative z-30 text-center px-4 max-w-5xl">
+        <div class="inline-flex items-center gap-2 bg-primary/20 backdrop-blur-md border border-primary/50 px-4 py-2 rounded-full mb-8">
+            <span class="flex h-3 w-3 relative">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+            </span>
+            <span class="text-xs font-bold tracking-[0.3em] uppercase text-white">The Future of Indoor Play</span>
+        </div>
+
+        <h1 class="text-5xl md:text-8xl font-black mb-8 leading-[0.9] tracking-tighter text-white uppercase italic">
+            Level Up Your <br>
+            <span class="text-primary">Experience</span>
+        </h1>
+
+        <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+            <a href="booking.html">
+<button class="px-10 py-5 bg-primary text-white font-black uppercase tracking-widest rounded-xl shadow-[0_0_20px_rgba(255,77,0,0.4)] hover:scale-105 transition-all">
+                Book a Session
+            </button>
+            </a>
+            <a href="comingsoon.html">
+<button class="px-10 py-5 border border-white/30 text-white font-bold rounded-xl hover:bg-white/10 transition-all">
+                View Arena Map
+            </button>
+            </a>
+
+            
+        </div>
+    </div>
+</section>
+<script>
+    const bookingHero = document.getElementById('booking-hero');
+    const bookingContent = document.getElementById('booking-header-content');
+    const heroGlow = document.getElementById('hero-glow');
+
+    bookingHero.addEventListener('mousemove', (e) => {
+        const { clientX, clientY } = e;
+        const { left, top, width, height } = bookingHero.getBoundingClientRect();
+        
+        // Move the Glow
+        heroGlow.style.opacity = "1";
+        heroGlow.style.left = clientX + "px";
+        heroGlow.style.top = clientY + "px";
+
+        // Parallax Effect: Content moves slightly with mouse
+        const moveX = (clientX - (left + width / 2)) / 40;
+        const moveY = (clientY - (top + height / 2)) / 40;
+        
+        bookingContent.style.transform = `translate(${moveX}px, ${moveY}px)`;
+    });
+
+    bookingHero.addEventListener('mouseleave', () => {
+        heroGlow.style.opacity = "0";
+        bookingContent.style.transform = `translate(0, 0)`;
+    });
+</script>
+<section class="py-16 bg-white dark:bg-[#0a0a0a] border-y border-gray-100 dark:border-white/5 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 relative">
+        
+        <div class="hidden md:block absolute top-[44px] left-[10%] right-[10%] h-[2px] bg-gray-200 dark:bg-white/10 z-0">
+            <div id="scroll-progress-line" class="h-full bg-primary transition-all duration-700 ease-out" style="width: 0%"></div>
+        </div>
+
+        <div class="grid md:grid-cols-4 gap-12 relative z-10">
+            
+            <div class="step-item group opacity-30 translate-y-4 transition-all duration-700" data-step="1">
+                <div class="flex items-center md:flex-col md:items-start gap-4 mb-6">
+                    <div class="relative">
+                        <span class="w-14 h-14 flex items-center justify-center rounded-2xl bg-slate-900 text-primary font-black text-xl group-hover:bg-primary group-hover:text-white transition-all duration-500 shadow-xl group-hover:shadow-primary/40 group-hover:-rotate-6">
+                            01
+                        </span>
+                        <span class="absolute -top-1 -right-1 flex h-4 w-4 md:hidden">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-4 w-4 bg-primary border-2 border-white dark:border-black"></span>
+                        </span>
+                    </div>
+                    <div>
+                        <h4 class="font-black uppercase italic text-sm tracking-widest dark:text-white group-hover:text-primary transition-colors">Select Package</h4>
+                        <div class="h-1 w-0 bg-primary group-hover:w-full transition-all duration-500 mt-1 rounded-full"></div>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
+                    Choose from beginner, team warfare, or pro combat missions based on your squad's skill.
+                </p>
+            </div>
+
+            <div class="step-item group opacity-30 translate-y-4 transition-all duration-700 delay-100" data-step="2">
+                <div class="flex items-center md:flex-col md:items-start gap-4 mb-6">
+                    <span class="w-14 h-14 flex items-center justify-center rounded-2xl bg-slate-900 text-primary font-black text-xl group-hover:bg-primary group-hover:text-white transition-all duration-500 shadow-xl group-hover:shadow-primary/40 group-hover:-rotate-6">
+                        02
+                    </span>
+                    <div>
+                        <h4 class="font-black uppercase italic text-sm tracking-widest dark:text-white group-hover:text-primary transition-colors">Date & Time</h4>
+                        <div class="h-1 w-0 bg-primary group-hover:w-full transition-all duration-500 mt-1 rounded-full"></div>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
+                    Check real-time availability and pick your preferred deployment window.
+                </p>
+            </div>
+
+            <div class="step-item group opacity-30 translate-y-4 transition-all duration-700 delay-200" data-step="3">
+                <div class="flex items-center md:flex-col md:items-start gap-4 mb-6">
+                    <span class="w-14 h-14 flex items-center justify-center rounded-2xl bg-slate-900 text-primary font-black text-xl group-hover:bg-primary group-hover:text-white transition-all duration-500 shadow-xl group-hover:shadow-primary/40 group-hover:-rotate-6">
+                        03
+                    </span>
+                    <div>
+                        <h4 class="font-black uppercase italic text-sm tracking-widest dark:text-white group-hover:text-primary transition-colors">Player Intel</h4>
+                        <div class="h-1 w-0 bg-primary group-hover:w-full transition-all duration-500 mt-1 rounded-full"></div>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
+                    Input call signs and participant data for pre-deployment registration.
+                </p>
+            </div>
+
+            <div class="step-item group opacity-30 translate-y-4 transition-all duration-700 delay-300" data-step="4">
+                <div class="flex items-center md:flex-col md:items-start gap-4 mb-6">
+                    <span class="w-14 h-14 flex items-center justify-center rounded-2xl bg-slate-900 text-primary font-black text-xl group-hover:bg-primary group-hover:text-white transition-all duration-500 shadow-xl group-hover:shadow-primary/40 group-hover:-rotate-6">
+                        04
+                    </span>
+                    <div>
+                        <h4 class="font-black uppercase italic text-sm tracking-widest dark:text-white group-hover:text-primary transition-colors">Deployment</h4>
+                        <div class="h-1 w-0 bg-primary group-hover:w-full transition-all duration-500 mt-1 rounded-full"></div>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed font-medium">
+                    Secure your payment and receive instant mission orders via email.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<script>
+    const observerOptions = {
+        threshold: 0.5
+    };
+
+    const stepObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.remove('opacity-30', 'translate-y-4');
+                entry.target.classList.add('opacity-100', 'translate-y-0');
+                
+                // Update the connecting line based on steps visible
+                const stepNum = entry.target.getAttribute('data-step');
+                const progress = ((stepNum - 1) / 3) * 100;
+                document.getElementById('scroll-progress-line').style.width = progress + '%';
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.step-item').forEach(step => {
+        stepObserver.observe(step);
+    });
+</script>
+<section class="py-24 px-4 bg-slate-50 dark:bg-black overflow-hidden">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-start">
+        
+        <div class="intel-card opacity-0 -translate-x-12 transition-all duration-700 bg-white dark:bg-secondary p-8 md:p-12 rounded-3xl shadow-xl border border-gray-100 dark:border-white/5 relative group">
+            <h3 class="text-2xl font-black uppercase italic mb-8 dark:text-white">
+                Tactical <span class="text-primary">Loadout</span>
+            </h3>
+            
+            <ul class="space-y-6">
+                <li class="flex items-center gap-4 text-gray-600 dark:text-gray-300 group/item cursor-default">
+                    <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover/item:bg-primary transition-colors duration-300">
+                        <i class="fas fa-check-double text-primary group-hover/item:text-white text-xs"></i>
+                    </div>
+                    <span class="font-medium group-hover/item:translate-x-2 transition-transform duration-300">High-quality paintball / airsoft equipment</span>
+                </li>
+                <li class="flex items-center gap-4 text-gray-600 dark:text-gray-300 group/item cursor-default">
+                    <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover/item:bg-primary transition-colors duration-300">
+                        <i class="fas fa-shield-alt text-primary group-hover/item:text-white text-xs"></i>
+                    </div>
+                    <span class="font-medium group-hover/item:translate-x-2 transition-transform duration-300">Safety gear and protective uniforms</span>
+                </li>
+                <li class="flex items-center gap-4 text-gray-600 dark:text-gray-300 group/item cursor-default">
+                    <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover/item:bg-primary transition-colors duration-300">
+                        <i class="fas fa-microphone-alt text-primary group-hover/item:text-white text-xs"></i>
+                    </div>
+                    <span class="font-medium group-hover/item:translate-x-2 transition-transform duration-300">Pre-game safety briefing and training</span>
+                </li>
+                <li class="flex items-center gap-4 text-gray-600 dark:text-gray-300 group/item cursor-default">
+                    <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover/item:bg-primary transition-colors duration-300">
+                        <i class="fas fa-user-shield text-primary group-hover/item:text-white text-xs"></i>
+                    </div>
+                    <span class="font-medium group-hover/item:translate-x-2 transition-transform duration-300">Professional referees and game support</span>
+                </li>
+            </ul>
+
+            <div class="mt-12 p-6 bg-primary/5 rounded-2xl border border-primary/20 relative overflow-hidden group/cta">
+                <div class="relative z-10">
+                    <h5 class="font-black uppercase text-xs text-primary mb-2 flex items-center gap-2">
+                        <i class="fas fa-users"></i> Group Booking Note
+                    </h5>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Planning a birthday or corporate outing? Get custom discounts.</p>
+                    <a href="#contact" class="inline-block text-sm font-black underline decoration-primary underline-offset-4 hover:text-primary transition-all uppercase tracking-widest">
+                        Contact Us For Custom Booking
+                    </a>
+                </div>
+                <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl group-hover/cta:scale-150 transition-transform duration-700"></div>
+            </div>
+        </div>
+
+        <div class="intel-card opacity-0 translate-x-12 transition-all duration-700 space-y-6">
+            
+            <div id="specs-card" class="p-8 bg-slate-900 text-white rounded-3xl relative overflow-hidden group cursor-pointer transition-all duration-500 hover:shadow-[0_20px_50px_rgba(255,77,0,0.2)]">
+                <i class="fas fa-clock absolute -right-6 -top-6 text-9xl opacity-5 group-hover:opacity-10 group-hover:rotate-12 group-hover:scale-110 transition-all duration-500"></i>
+                
+                <h4 class="text-lg font-black uppercase italic mb-8 flex items-center gap-3">
+                    <span class="w-2 h-2 bg-primary animate-pulse rounded-full"></span>
+                    Session Specs
+                </h4>
+                
+                <div class="grid grid-cols-2 gap-8 relative z-10">
+                    <div class="space-y-1">
+                        <p class="text-[10px] text-gray-400 uppercase font-black tracking-[0.2em]">Duration</p>
+                        <p class="text-2xl font-black text-white group-hover:text-primary transition-colors tracking-tight">60 – 120 <span class="text-sm">MIN</span></p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[10px] text-gray-400 uppercase font-black tracking-[0.2em]">Reporting</p>
+                        <p class="text-2xl font-black text-white group-hover:text-primary transition-colors tracking-tight">-30 <span class="text-sm">MIN EARLY</span></p>
+                    </div>
+                </div>
+
+                <div class="mt-8 h-[1px] w-full bg-white/10 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-primary w-1/3 animate-[scan_3s_linear_infinite]"></div>
+                </div>
+            </div>
+
+            <div class="p-8 bg-white dark:bg-secondary rounded-3xl shadow-lg border border-gray-100 dark:border-white/5 group">
+                <h4 class="text-lg font-black uppercase italic mb-6 dark:text-white">Important Guidelines</h4>
+                <ul class="space-y-4">
+                    <li class="flex items-start gap-3 text-sm text-gray-500 dark:text-gray-400 group/list">
+                        <i class="fas fa-tshirt text-primary mt-1 group-hover/list:rotate-12 transition-transform"></i>
+                        <span class="group-hover/list:text-black dark:group-hover/list:text-white transition-colors">Wear comfortable clothing and sports shoes</span>
+                    </li>
+                    <li class="flex items-start gap-3 text-sm text-gray-500 dark:text-gray-400 group/list">
+                        <i class="fas fa-exclamation-triangle text-primary mt-1 group-hover/list:rotate-12 transition-transform"></i>
+                        <span class="group-hover/list:text-black dark:group-hover/list:text-white transition-colors">Follow all safety instructions provided by referees</span>
+                    </li>
+                    <li class="flex items-start gap-3 text-sm text-gray-500 dark:text-gray-400 group/list">
+                        <i class="fas fa-id-badge text-primary mt-1 group-hover/list:rotate-12 transition-transform"></i>
+                        <span class="group-hover/list:text-black dark:group-hover/list:text-white transition-colors">Arrive early for registration and gear fitting</span>
+                    </li>
+                    <li class="flex items-start gap-3 text-sm text-gray-500 dark:text-gray-400 group/list">
+                        <i class="fas fa-calendar-check text-primary mt-1 group-hover/list:rotate-12 transition-transform"></i>
+                        <span class="group-hover/list:text-black dark:group-hover/list:text-white transition-colors">Advance booking is highly recommended</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    @keyframes scan {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(300%); }
+    }
+</style>
+
+<script>
+    // Reveal on Scroll Logic
+    const intelObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.remove('opacity-0', '-translate-x-12', 'translate-x-12');
+                entry.target.classList.add('opacity-100', 'translate-x-0');
+            }
+        });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll('.intel-card').forEach(card => intelObserver.observe(card));
+
+    // Tilt Effect for Specs Card
+    const specsCard = document.getElementById('specs-card');
+    specsCard.addEventListener('mousemove', (e) => {
+        const { left, top, width, height } = specsCard.getBoundingClientRect();
+        const x = (e.clientX - left) / width - 0.5;
+        const y = (e.clientY - top) / height - 0.5;
+        
+        specsCard.style.transform = `perspective(1000px) rotateY(${x * 5}deg) rotateX(${y * -5}deg) scale(1.02)`;
+    });
+
+    specsCard.addEventListener('mouseleave', () => {
+        specsCard.style.transform = `perspective(1000px) rotateY(0) rotateX(0) scale(1)`;
+    });
+</script>
+
+<section id="booking-system" class="py-24 px-4 bg-slate-50 dark:bg-[#080808] transition-colors duration-500">
+    <div class="max-w-6xl mx-auto">
+        
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-black uppercase italic tracking-tighter dark:text-white">
+                Initiate <span class="text-primary">Deployment</span>
+            </h2>
+            <p class="text-gray-500 dark:text-gray-400 mt-2 uppercase tracking-[0.3em] text-xs font-bold">Secure Your Battlefield Slot</p>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-12">
+            
+            <div class="lg:col-span-2 space-y-8">
+                
+                <div class="bg-white dark:bg-secondary p-8 rounded-3xl shadow-xl border border-gray-100 dark:border-white/5 transition-all">
+                    <div class="flex items-center gap-4 mb-8">
+                        <span class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center font-black">01</span>
+                        <h3 class="text-xl font-black uppercase italic dark:text-white">Choose Your Combat Mode</h3>
+                    </div>
+                    
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <button onclick="updateBooking('Paintball', 25)" class="mode-card group p-6 rounded-2xl border-2 border-gray-100 dark:border-white/10 hover:border-primary transition-all text-left">
+                            <i class="fas fa-splat text-2xl text-primary mb-3"></i>
+                            <h4 class="font-bold uppercase dark:text-white">Paintball</h4>
+                            <p class="text-xs text-gray-500">High-impact tactical action</p>
+                        </button>
+                        <button onclick="updateBooking('Airsoft', 30)" class="mode-card group p-6 rounded-2xl border-2 border-gray-100 dark:border-white/10 hover:border-primary transition-all text-left">
+                            <i class="fas fa-crosshairs text-2xl text-primary mb-3"></i>
+                            <h4 class="font-bold uppercase dark:text-white">Airsoft</h4>
+                            <p class="text-xs text-gray-500">Realistic military simulation</p>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-secondary p-8 rounded-3xl shadow-xl border border-gray-100 dark:border-white/5">
+                    <div class="flex items-center gap-4 mb-8">
+                        <span class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center font-black">02</span>
+                        <h3 class="text-xl font-black uppercase italic dark:text-white">Select Deployment Time</h3>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <input type="date" class="w-full p-4 bg-slate-50 dark:bg-black border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-primary transition-all dark:text-white">
+                        
+                        <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                            <button class="time-slot py-3 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-bold hover:bg-primary hover:text-white transition-all dark:text-white">09:00</button>
+                            <button class="time-slot py-3 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-bold hover:bg-primary hover:text-white transition-all dark:text-white">12:00</button>
+                            <button class="time-slot py-3 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-bold hover:bg-primary hover:text-white transition-all dark:text-white">15:00</button>
+                            <button class="time-slot py-3 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-bold hover:bg-primary hover:text-white transition-all dark:text-white">18:00</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="lg:col-span-1">
+                <div class="sticky top-32 bg-slate-900 p-8 rounded-3xl text-white shadow-2xl border-t-4 border-primary">
+                    <h3 class="text-2xl font-black uppercase italic mb-8">Mission <span class="text-primary">Intel</span></h3>
+                    
+                    <div class="space-y-6 mb-10">
+                        <div class="flex justify-between border-b border-white/10 pb-4">
+                            <span class="text-gray-400 text-xs font-bold uppercase tracking-widest">Mode:</span>
+                            <span id="summary-mode" class="font-black text-primary uppercase">Not Selected</span>
+                        </div>
+                        <div class="flex justify-between border-b border-white/10 pb-4">
+                            <span class="text-gray-400 text-xs font-bold uppercase tracking-widest">Players:</span>
+                            <div class="flex items-center gap-3">
+                                <button onclick="changePlayers(-1)" class="w-6 h-6 bg-white/10 rounded hover:bg-primary transition text-xs">-</button>
+                                <span id="summary-players" class="font-black">1</span>
+                                <button onclick="changePlayers(1)" class="w-6 h-6 bg-white/10 rounded hover:bg-primary transition text-xs">+</button>
+                            </div>
+                        </div>
+                        <div class="flex justify-between pt-4">
+                            <span class="text-gray-400 text-xs font-bold uppercase tracking-widest">Total Cost:</span>
+                            <span class="text-3xl font-black text-white">$<span id="summary-total">0</span></span>
+                        </div>
+                    </div>
+
+                    <button class="w-full py-5 bg-primary text-white font-black uppercase tracking-[0.2em] rounded-xl hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary/20">
+                        Confirm Mission
+                    </button>
+                    
+                    <p class="text-[10px] text-center mt-6 text-gray-500 font-bold uppercase tracking-widest">
+                        <i class="fas fa-lock mr-2"></i> Encrypted Secure Checkout
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+<section id="final-cta" class="relative py-28 px-4 bg-primary text-white text-center overflow-hidden group cursor-crosshair">
+    
+    <div class="absolute inset-0 z-0 pointer-events-none">
+        <div class="absolute inset-0 opacity-20">
+            <div class="particle p1"></div>
+            <div class="particle p2"></div>
+            <div class="particle p3"></div>
+        </div>
+        
+        <div id="cta-spotlight" class="absolute inset-0 opacity-40 transition-opacity duration-500" 
+             style="background: radial-gradient(circle 300px at center, transparent 0%, rgba(0,0,0,0.4) 100%);">
+        </div>
+        
+        <div class="absolute inset-0 opacity-10" 
+             style="background-image: m-radial-gradient(white 1px, transparent 1px); background-size: 40px 40px;">
+        </div>
+    </div>
+    
+    <div class="relative z-10 max-w-4xl mx-auto">
+        <div class="inline-block px-6 py-2 bg-black/20 backdrop-blur-md rounded-full mb-8 border border-white/10 animate-bounce">
+            <span class="text-[10px] font-black uppercase tracking-[0.4em]">Final Objective Detected</span>
+        </div>
+
+        <h2 class="text-5xl md:text-7xl font-black uppercase italic mb-10 tracking-tighter leading-none group-hover:skew-x-2 transition-transform duration-500">
+            Your Battlefield <br>
+            <span class="relative inline-block text-white">
+                Awaits
+                <span class="absolute -bottom-2 left-0 w-full h-1 bg-white animate-pulse"></span>
+            </span>
+        </h2>
+
+        <p class="text-white/80 text-lg md:text-xl font-medium mb-12 max-w-2xl mx-auto italic">
+            "The best time to attack was yesterday. The second best time is <span class="text-white font-black underline">right now.</span>"
+        </p>
+        
+        <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+            <button class="relative px-12 py-5 bg-white text-primary font-black uppercase tracking-[0.2em] rounded-xl overflow-hidden group/btn shadow-[0_20px_40px_rgba(0,0,0,0.3)] transition-all hover:-translate-y-2 active:scale-95">
+                <span class="relative z-10">Deploy Now</span>
+                <div class="absolute inset-0 bg-primary/10 translate-y-full group-hover/btn:translate-y-0 transition-transform duration-300"></div>
+            </button>
+            
+            <button class="px-12 py-5 border-2 border-white/40 text-white font-black uppercase tracking-[0.2em] rounded-xl backdrop-blur-sm hover:bg-white hover:text-primary transition-all duration-300 active:scale-95">
+                Check Intel
+            </button>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* Particle Animations */
+    .particle {
+        position: absolute;
+        background: white;
+        border-radius: 50%;
+        opacity: 0.5;
+    }
+    .p1 { width: 4px; height: 4px; top: 20%; left: 10%; animate: float 8s infinite; }
+    .p2 { width: 6px; height: 6px; top: 60%; left: 80%; animate: float 12s infinite reverse; }
+    .p3 { width: 3px; height: 3px; top: 40%; left: 50%; animate: float 10s infinite; }
+
+    @keyframes float {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(20px, -40px); }
+    }
+
+    #final-cta:hover h2 {
+        text-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+    }
+</style>
+
+<script>
+    const ctaSection = document.getElementById('final-cta');
+    const spotlight = document.getElementById('cta-spotlight');
+
+    ctaSection.addEventListener('mousemove', (e) => {
+        const rect = ctaSection.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        // Update spotlight position
+        spotlight.style.background = `radial-gradient(circle 350px at ${x}px ${y}px, transparent 0%, rgba(0,0,0,0.5) 100%)`;
+    });
+
+    ctaSection.addEventListener('mouseleave', () => {
+        spotlight.style.background = `radial-gradient(circle 300px at center, transparent 0%, rgba(0,0,0,0.4) 100%)`;
+    });
+</script>
+   <footer id="contact" class="pt-20 pb-10 px-4 bg-[#0a0a0a] text-white border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+            
+            <div class="space-y-6">
+                 <a href="index.html">
+ <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-primary rounded flex items-center justify-center text-white">
+                        <i class="fas fa-crosshairs"></i>
+                    </div>
+                    <span class="text-2xl font-black tracking-tighter uppercase">Battle<span class="text-primary">Arena</span></span>
+                </div>
+                </a>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    The premier destination for tactical combat sports. Join over 50k+ players who have experienced the adrenaline of our professionally designed warzones.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:scale-110 transition-all duration-300 group">
+                        <i class="fab fa-facebook-f group-hover:text-white text-gray-400"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:scale-110 transition-all duration-300 group">
+                        <i class="fab fa-instagram group-hover:text-white text-gray-400"></i>
+                    </a>
+                    <!-- <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:scale-110 transition-all duration-300 group">
+                        <i class="fab fa-x-twitter group-hover:text-white text-gray-400"></i>
+                    </a> -->
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:scale-110 transition-all duration-300 group">
+                        <i class="fab fa-youtube group-hover:text-white text-gray-400"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="max-w-md">
+    <h4 class="text-sm font-black uppercase tracking-[0.2em] mb-8 border-l-4 border-primary pl-4 dark:text-white">
+        Tactical Links
+    </h4>
+    
+    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-gray-400 font-medium">
+        
+        <li><a href="index.html" class="hover:text-primary transition-colors flex items-center gap-2 group whitespace-nowrap"><i class="fas fa-chevron-right text-[10px] group-hover:translate-x-1 transition-transform text-primary/50"></i> Home 01</a></li>
+        
+        <li><a href="home2.html" class="hover:text-primary transition-colors flex items-center gap-2 group whitespace-nowrap"><i class="fas fa-chevron-right text-[10px] group-hover:translate-x-1 transition-transform text-primary/50"></i> Home 02</a></li>
+
+        <li><a href="about.html" class="hover:text-primary transition-colors flex items-center gap-2 group whitespace-nowrap"><i class="fas fa-chevron-right text-[10px] group-hover:translate-x-1 transition-transform text-primary/50"></i> About Us</a></li>
+        
+        <li><a href="pricing.html" class="hover:text-primary transition-colors flex items-center gap-2 group whitespace-nowrap"><i class="fas fa-chevron-right text-[10px] group-hover:translate-x-1 transition-transform text-primary/50"></i> Services</a></li>
+        
+        <li><a href="gallery.html" class="hover:text-primary transition-colors flex items-center gap-2 group whitespace-nowrap"><i class="fas fa-chevron-right text-[10px] group-hover:translate-x-1 transition-transform text-primary/50"></i> Gallery</a></li>
+        
+        <li><a href="booking.html" class="hover:text-primary transition-colors flex items-center gap-2 group whitespace-nowrap"><i class="fas fa-chevron-right text-[10px] group-hover:translate-x-1 transition-transform text-primary/50"></i> Book Now</a></li>
+        
+        <li><a href="contact.html" class="hover:text-primary transition-colors flex items-center gap-2 group whitespace-nowrap"><i class="fas fa-chevron-right text-[10px] group-hover:translate-x-1 transition-transform text-primary/50"></i> Contact</a></li>
+        
+        <li><a href="404.html" class="hover:text-primary transition-colors flex items-center gap-2 group whitespace-nowrap"><i class="fas fa-chevron-right text-[10px] group-hover:translate-x-1 transition-transform text-primary/50"></i> Error 404</a></li>
+        
+        <li class="sm:col-span-2 md:col-span-1">
+            <a href="comingsoon.html" class="hover:text-primary transition-colors flex items-center gap-2 group whitespace-nowrap">
+                <i class="fas fa-chevron-right text-[10px] group-hover:translate-x-1 transition-transform text-primary/50"></i> Coming Soon
+            </a>
+        </li>
+
+    </ul>
+</div>
+
+            <div>
+                <h4 class="text-sm font-black uppercase tracking-[0.2em] mb-8 border-l-4 border-primary pl-4">Headquarters</h4>
+                <ul class="space-y-6 text-gray-400">
+                    <li class="flex gap-4 italic">
+                        <i class="fas fa-map-marker-alt text-primary mt-1"></i>
+                        <span>123 Combat St, Sector 7,<br>Warzone District, NY 10001</span>
+                    </li>
+                    <li class="flex gap-4 italic">
+                        <i class="fas fa-phone-alt text-primary mt-1"></i>
+                        <span>+1 (555) 098-7654</span>
+                    </li>
+                    <li class="flex gap-4 italic">
+                        <i class="fas fa-envelope text-primary mt-1"></i>
+                        <span>ops@battlearena.com</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="bg-white/5 p-6 rounded-2xl border border-white/5">
+                <h4 class="text-sm font-black uppercase tracking-[0.2em] mb-4">Intel Briefing</h4>
+                <p class="text-xs text-gray-500 mb-6 uppercase">Get exclusive discount codes and event invites.</p>
+                <form class="space-y-3" onsubmit="event.preventDefault(); alert('Subscribed to Intel Briefing!');">
+                    <div class="relative">
+                        <input type="email" placeholder="Email Address" required
+                            class="w-full bg-black border border-white/10 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary transition-all">
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-primary hover:bg-orange-600 text-white font-black text-xs uppercase tracking-widest rounded-lg transition-all transform active:scale-95 shadow-lg shadow-primary/20">
+                        Subscribe
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] font-bold text-gray-600 uppercase tracking-[0.2em]">
+            <p>© 2026 BATTLE ARENA OPERATIONS. ALL RIGHTS RESERVED.</p>
+            <div class="flex gap-8">
+                <a href="#" class="hover:text-white transition">Privacy Policy</a>
+                <a href="#" class="hover:text-white transition">Terms of Service</a>
+                <a href="#" class="hover:text-white transition">Safety Waivers</a>
+            </div>
+        </div>
+    </div>
+</footer>
+    <script>
+        let bookingState = {
+    mode: '',
+    pricePerPerson: 0,
+    players: 1
+};
+
+function updateBooking(mode, price) {
+    bookingState.mode = mode;
+    bookingState.pricePerPerson = price;
+    
+    // UI Visual feedback for selected card
+    document.querySelectorAll('.mode-card').forEach(card => {
+        card.classList.remove('border-primary', 'bg-primary/5');
+    });
+    event.currentTarget.classList.add('border-primary', 'bg-primary/5');
+    
+    renderSummary();
+}
+
+function changePlayers(amount) {
+    bookingState.players = Math.max(1, bookingState.players + amount);
+    renderSummary();
+}
+
+function renderSummary() {
+    document.getElementById('summary-mode').innerText = bookingState.mode || 'Not Selected';
+    document.getElementById('summary-players').innerText = bookingState.players;
+    const total = bookingState.mode ? (bookingState.pricePerPerson * bookingState.players) : 0;
+    document.getElementById('summary-total').innerText = total;
+}
+
+// Time slot selection logic
+document.querySelectorAll('.time-slot').forEach(slot => {
+    slot.addEventListener('click', function() {
+        document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('bg-primary', 'text-white'));
+        this.classList.add('bg-primary', 'text-white');
+    });
+});
+        // Theme Logic
+       
+    </script>
+    
+
+    
+</body>
+</html>

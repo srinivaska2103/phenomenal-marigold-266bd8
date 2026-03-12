@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <link rel="icon" href="assets/ghost.png">
+    <title>Paintball | Ultimate Paintball & Airsoft</title>
+    <!-- <title>Tactical Command | Advanced Dashboard</title> -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ff4d00',
+                        secondary: '#111111',
+                        dark: '#050505',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        #sidebar { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .tab-link.active { background: #ff4d00; color: white; box-shadow: 0 10px 20px -5px rgba(255, 77, 0, 0.4); }
+        .content-fade { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .glass-card { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-dark text-slate-900 dark:text-gray-100 transition-colors duration-300">
+
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[70] hidden opacity-0 lg:hidden transition-opacity"></div>
+
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-[280px] bg-white dark:bg-secondary border-r border-gray-200 dark:border-white/5 z-[80] flex flex-col -translate-x-full lg:translate-x-0">
+        <div class="p-8 border-b border-gray-100 dark:border-white/5 text-center">
+            <a href="index.html">
+            <h2 class="text-2xl font-black uppercase italic tracking-tighter">BATTLE<span class="text-primary">Arena</span></h2>
+
+            </a>
+            <p class="text-[10px] font-bold text-primary uppercase tracking-[0.3em] mono mt-1">Team Warriors</p>
+        </div>
+
+        <nav class="flex-1 p-4 flex flex-col space-y-2 overflow-y-auto">
+            <button onclick="switchTab('analytics', this)" class="tab-link active w-full flex items-center gap-4 px-6 py-4 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all">
+                <i class="fas fa-chart-line text-lg"></i> <span>Combat Data</span>
+            </button>
+            <button onclick="switchTab('bookings', this)" class="tab-link w-full flex items-center gap-4 px-6 py-4 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all">
+                <i class="fas fa-calendar-check text-lg"></i> <span>Deployments</span>
+            </button>
+            <button onclick="switchTab('waivers', this)" class="tab-link w-full flex items-center gap-4 px-6 py-4 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all">
+                <i class="fas fa-id-card-alt text-lg"></i> <span>Clearance</span>
+            </button>
+            <button onclick="switchTab('armory', this)" class="tab-link w-full flex items-center gap-4 px-6 py-4 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all">
+                <i class="fas fa-shield-halved text-lg"></i> <span>Armory</span>
+            </button>
+        </nav>
+
+        <div class="p-6 border-t border-gray-100 dark:border-white/5 space-y-4">
+            <div class="flex justify-between items-center">
+                <button onclick="toggleTheme()" class="w-10 h-10 rounded-lg bg-slate-100 dark:bg-white/5 flex items-center justify-center hover:bg-primary hover:text-white transition-all"><i id="theme-icon" class="fas fa-moon"></i></button>
+                <button onclick="toggleDir()" class="text-[9px] font-black uppercase px-3 py-2 border border-gray-200 dark:border-white/10 rounded-lg dark:text-white">DIR</button>
+            </div>
+            <a href="index.html">
+                            <button class="w-full py-4 bg-primary text-white font-black uppercase text-[10px] rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-all">Terminate Session</button>
+
+            </a>
+        </div>
+    </aside>
+
+    <header class="lg:hidden fixed top-0 w-full h-16 bg-white dark:bg-secondary border-b border-gray-200 dark:border-white/5 z-[60] flex items-center justify-between px-6">
+        <span class="font-black italic text-primary">BATTLE Arena</span>
+        <button onclick="toggleSidebar()" class="text-primary text-xl"><i class="fas fa-bars-staggered"></i></button>
+    </header>
+
+    <main class="lg:ml-[280px] min-h-screen p-6 lg:p-12 pt-24 lg:pt-12">
+        
+        <header class="flex flex-wrap justify-between items-end gap-6 mb-12">
+            <div>
+                <h1 id="tab-title" class="text-4xl lg:text-6xl font-black uppercase italic dark:text-white tracking-tighter">Combat <span class="text-primary">Data</span></h1>
+                <p id="tab-subtitle" class="text-gray-500 font-bold text-[10px] uppercase tracking-[0.3em] mt-3">Live Telemetry & Performance Logs</p>
+            </div>
+            <div class="hidden md:flex gap-4">
+                <div class="p-4 bg-white dark:bg-secondary border border-gray-200 dark:border-white/10 rounded-2xl text-right">
+                    <p class="text-[9px] font-black text-gray-400 uppercase">Current Credits</p>
+                    <p class="text-xl font-black text-primary italic">14,250 AC</p>
+                </div>
+            </div>
+        </header>
+
+        <div id="content-area">
+
+            <div id="analytics" class="tab-pane content-fade space-y-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="p-8 bg-white dark:bg-secondary rounded-[2.5rem] border border-gray-100 dark:border-white/5 shadow-xl">
+                        <h4 class="text-xs font-black uppercase tracking-widest mb-6 opacity-50">XP Progression (Last 30 Days)</h4>
+                        
+                        <canvas id="xpChart" height="180"></canvas>
+                    </div>
+                    <div class="p-8 bg-white dark:bg-secondary rounded-[2.5rem] border border-gray-100 dark:border-white/5 shadow-xl">
+                        <h4 class="text-xs font-black uppercase tracking-widest mb-6 opacity-50">Arena Proficiency</h4>
+                        <canvas id="gameChart" height="180"></canvas>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="p-8 bg-slate-900 rounded-3xl text-white flex flex-col justify-between">
+                        <i class="fas fa-bolt text-primary mb-4 text-2xl"></i>
+                        <div>
+                            <p class="text-[10px] font-black uppercase opacity-50">Win Ratio</p>
+                            <h3 class="text-4xl font-black italic">84.2%</h3>
+                        </div>
+                    </div>
+                    <div class="p-8 bg-white dark:bg-secondary rounded-3xl border border-gray-200 dark:border-white/5 flex flex-col justify-between">
+                        <i class="fas fa-fire text-primary mb-4 text-2xl"></i>
+                        <div>
+                            <p class="text-[10px] font-black uppercase opacity-50">Total Kills</p>
+                            <h3 class="text-4xl font-black italic dark:text-white">1,240</h3>
+                        </div>
+                    </div>
+                    <div class="p-8 bg-white dark:bg-secondary rounded-3xl border border-gray-200 dark:border-white/5 flex flex-col justify-between">
+                        <i class="fas fa-trophy text-primary mb-4 text-2xl"></i>
+                        <div>
+                            <p class="text-[10px] font-black uppercase opacity-50">Rank</p>
+                            <h3 class="text-4xl font-black italic dark:text-white">#12</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bookings" class="tab-pane hidden content-fade space-y-8">
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="p-6 bg-white dark:bg-secondary rounded-3xl border border-gray-100 dark:border-white/5 flex justify-between items-center group hover:border-primary transition-all">
+                            <div class="flex items-center gap-6">
+                                <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary"><i class="fas fa-users"></i></div>
+                                <div>
+                                    <h4 class="font-black uppercase dark:text-white">Squad Night: Operation Neon</h4>
+                                    <p class="text-[10px] text-gray-400 font-bold uppercase mono">Feb 15, 2026 • 20:00 HRS</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 bg-green-500/10 text-green-500 rounded-full text-[9px] font-black uppercase tracking-widest">Confirmed</span>
+                        </div>
+                    </div>
+                    <div class="p-8 bg-white dark:bg-secondary rounded-[2.5rem] border border-gray-100 dark:border-white/5 shadow-xl">
+                        <h4 class="text-xs font-black uppercase tracking-widest mb-6 opacity-50">Arena Occupancy Heatmap</h4>
+                        
+                        <canvas id="occupancyChart" height="250"></canvas>
+                    </div>
+                </div>
+                <div class="grid lg:grid-cols-3 gap-8 items-start">
+    
+    <div class="lg:col-span-2 space-y-6">
+        <div class="flex justify-between items-end mb-4">
+            <div>
+                <h3 class="text-xl font-black uppercase italic dark:text-white tracking-widest">Mission <span class="text-primary">Manifest</span></h3>
+                <p class="text-[9px] font-bold text-gray-500 uppercase tracking-[0.2em]">Live Deployment Tracking</p>
+            </div>
+            <button class="px-5 py-2 bg-primary/10 border border-primary/20 text-primary font-black text-[9px] uppercase rounded-lg hover:bg-primary hover:text-white transition-all">New Deployment +</button>
+        </div>
+
+        <div class="p-8 bg-white dark:bg-secondary rounded-[2.5rem] border border-gray-100 dark:border-white/5 shadow-xl relative overflow-hidden group hover:border-primary/40 transition-all">
+            <div class="absolute top-0 right-0 w-32 h-full bg-gradient-to-l from-primary/5 to-transparent pointer-events-none"></div>
+            
+            <div class="flex flex-col md:flex-row justify-between gap-6 relative z-10">
+                <div class="flex gap-6">
+                    <div class="w-16 h-16 bg-slate-900 rounded-2xl flex flex-col items-center justify-center text-white border-b-4 border-primary">
+                        <span class="text-xs font-black">FEB</span>
+                        <span class="text-xl font-black leading-none">15</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3 mb-1">
+                            <h4 class="font-black uppercase dark:text-white tracking-tight">Operation Neon: Squad Night</h4>
+                            <span class="px-2 py-0.5 bg-green-500 text-white text-[8px] font-black rounded uppercase">Active</span>
+                        </div>
+                        <p class="text-[10px] text-gray-500 font-bold uppercase mono flex items-center gap-2">
+                            <i class="fas fa-map-marker-alt text-primary"></i> Sector 07 • Alpha Arena
+                        </p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-[9px] font-black text-gray-400 uppercase">Comm-Link ID</p>
+                    <p class="text-sm font-black text-primary mono">#BTL-9920-X</p>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-100 dark:border-white/5">
+                <div class="flex justify-between mb-4">
+                    <span class="text-[9px] font-black uppercase text-gray-400">Deployment Progress</span>
+                    <span class="text-[9px] font-black uppercase text-primary animate-pulse">In Preparation</span>
+                </div>
+                <div class="relative h-2 w-full bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
+                    <div class="absolute top-0 left-0 h-full bg-primary rounded-full shadow-[0_0_10px_#ff4d00]" style="width: 65%"></div>
+                </div>
+                <div class="flex justify-between mt-3">
+                    <div class="flex items-center gap-2 opacity-100">
+                        <div class="w-1.5 h-1.5 bg-primary rounded-full"></div>
+                        <span class="text-[8px] font-black uppercase text-gray-500">Booking</span>
+                    </div>
+                    <div class="flex items-center gap-2 opacity-100">
+                        <div class="w-1.5 h-1.5 bg-primary rounded-full"></div>
+                        <span class="text-[8px] font-black uppercase text-gray-500">Waiver</span>
+                    </div>
+                    <div class="flex items-center gap-2 opacity-40">
+                        <div class="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+                        <span class="text-[8px] font-black uppercase text-gray-400">Briefing</span>
+                    </div>
+                    <div class="flex items-center gap-2 opacity-40">
+                        <div class="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+                        <span class="text-[8px] font-black uppercase text-gray-400">Combat</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="space-y-6">
+        <div class="p-8 bg-white dark:bg-secondary rounded-[2.5rem] border border-gray-100 dark:border-white/5 shadow-xl">
+            <div class="flex items-center justify-between mb-6">
+                <h4 class="text-xs font-black uppercase tracking-widest opacity-50">Arena Load</h4>
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                    <span class="text-[9px] font-black uppercase text-green-500">Optimal</span>
+                </div>
+            </div>
+            
+            <!-- <div class="relative">
+                
+               <canvas id="occupancyChart" height="250"></canvas>
+            </div> -->
+
+            <div class="mt-6 p-4 bg-slate-50 dark:bg-black/20 rounded-2xl border border-dashed border-gray-200 dark:border-white/10">
+                <p class="text-[9px] font-bold text-gray-500 uppercase leading-relaxed text-center">
+                    Pro-Tip: Book between <span class="text-primary font-black">12:00 - 14:00</span> for low-latency sessions and exclusive sector access.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+            </div>
+
+            <!-- <div id="waivers" class="tab-pane hidden content-fade space-y-8">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="p-10 bg-white dark:bg-secondary rounded-[3rem] border-2 border-dashed border-gray-200 dark:border-white/10 text-center">
+                        <i class="fas fa-user-shield text-6xl text-primary/20 mb-6"></i>
+                        <h3 class="text-2xl font-black uppercase dark:text-white">Safety Clearance</h3>
+                        <p class="text-xs text-gray-500 mb-8 max-w-xs mx-auto">Digitally sign your safety protocols for Sector-7 Infiltration.</p>
+                        <button class="w-full py-4 bg-primary text-white font-black uppercase text-[10px] tracking-widest rounded-xl">Authorize Signature</button>
+                    </div>
+                    <div class="p-8 bg-white dark:bg-secondary rounded-[2.5rem] border border-gray-100 dark:border-white/5 flex flex-col items-center justify-center">
+                        <h4 class="text-xs font-black uppercase tracking-widest mb-6 opacity-50">Compliance Meter</h4>
+                        <canvas id="waiverGauge" height="200"></canvas>
+                        <p class="mt-4 text-[10px] font-black uppercase text-green-500 tracking-widest">98% Mission Ready</p>
+                    </div>
+                </div>
+            </div> -->
+<div id="waivers" class="tab-pane hidden content-fade space-y-8">
+    <div class="grid md:grid-cols-2 gap-8">
+        
+        <div class="p-10 bg-white dark:bg-secondary rounded-[3rem] border-2 border-dashed border-gray-200 dark:border-white/10 text-center flex flex-col justify-center items-center group hover:border-primary transition-all duration-500">
+            <div class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:rotate-12 transition-transform">
+                <i class="fas fa-file-signature text-3xl text-primary"></i>
+            </div>
+            <h3 class="text-2xl font-black uppercase dark:text-white tracking-tight">Safety Clearance</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 mb-8 max-w-xs mx-auto leading-relaxed">
+                Operator signature required for Sector-7 deployment.
+            </p>
+            <button class="w-full py-4 bg-primary text-white font-black uppercase text-[10px] tracking-[0.2em] rounded-xl shadow-lg shadow-primary/20 hover:bg-orange-600 active:scale-95 transition-all">
+                Authorize Signature
+            </button>
+        </div>
+
+        <div class="p-8 bg-white dark:bg-secondary rounded-[2.5rem] border border-gray-100 dark:border-white/5 flex flex-col justify-between">
+            <div>
+                <h4 class="text-[10px] font-black uppercase tracking-[0.3em] mb-8 text-gray-400">Team Compliance Level</h4>
+                
+                <div class="space-y-5">
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-[9px] font-black uppercase tracking-widest dark:text-gray-300">
+                            <span>Squad Alpha</span>
+                            <span class="text-primary">100%</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-gray-100 dark:bg-white/5 rounded-full overflow-hidden">
+                            <div class="h-full bg-primary rounded-full shadow-[0_0_10px_#ff4d00]" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-[9px] font-black uppercase tracking-widest dark:text-gray-300">
+                            <span>Squad Bravo</span>
+                            <span class="text-primary">85%</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-gray-100 dark:bg-white/5 rounded-full overflow-hidden">
+                            <div class="h-full bg-primary/60 rounded-full" style="width: 85%"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-[9px] font-black uppercase tracking-widest dark:text-gray-300">
+                            <span>Squad Delta (You)</span>
+                            <span class="text-primary">40%</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-gray-100 dark:bg-white/5 rounded-full overflow-hidden">
+                            <div class="h-full bg-primary/40 rounded-full animate-pulse" style="width: 40%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-100 dark:border-white/5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-info-circle text-primary text-xs"></i>
+                    <span class="text-[9px] font-bold text-gray-500 uppercase">Awaiting your authorization</span>
+                </div>
+                <span class="text-[10px] font-black text-green-500 uppercase tracking-widest">Incomplete</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+            <div id="armory" class="tab-pane hidden content-fade space-y-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="group bg-white dark:bg-secondary rounded-[2.5rem] overflow-hidden border border-gray-200 dark:border-white/5 hover:border-primary transition-all">
+                        <div class="h-48 overflow-hidden relative">
+                            <img src="assets/ar1" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent p-6 flex flex-col justify-end">
+                                <h4 class="text-white font-black uppercase italic">Armory X-5</h4>
+                                <div class="w-full h-1 bg-white/20 rounded-full mt-2 overflow-hidden">
+                                    <div class="h-full bg-primary w-[85%]"></div>
+                                </div>
+                                <p class="text-[8px] text-white/60 font-black uppercase mt-1">Durability: 85%</p>
+                            </div>
+                        </div>
+                        <div class="p-6 flex justify-between items-center">
+                            <span class="text-[10px] font-black text-gray-400 uppercase">Power Level: <span class="text-primary italic">A+</span></span>
+                            <button class="w-10 h-10 bg-slate-100 dark:bg-white/5 rounded-xl flex items-center justify-center text-primary"><i class="fas fa-wrench"></i></button>
+                        </div>
+                    </div>
+                     <div class="group bg-white dark:bg-secondary rounded-[2.5rem] overflow-hidden border border-gray-200 dark:border-white/5 hover:border-primary transition-all">
+                        <div class="h-48 overflow-hidden relative">
+                            <img src="assets/ar2" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent p-6 flex flex-col justify-end">
+                                <h4 class="text-white font-black uppercase italic">Tactical Vest X-5</h4>
+                                <div class="w-full h-1 bg-white/20 rounded-full mt-2 overflow-hidden">
+                                    <div class="h-full bg-primary w-[85%]"></div>
+                                </div>
+                                <p class="text-[8px] text-white/60 font-black uppercase mt-1">Durability: 65%</p>
+                            </div>
+                        </div>
+                        <div class="p-6 flex justify-between items-center">
+                            <span class="text-[10px] font-black text-gray-400 uppercase">Power Level: <span class="text-primary italic">B+</span></span>
+                            <button class="w-10 h-10 bg-slate-100 dark:bg-white/5 rounded-xl flex items-center justify-center text-primary"><i class="fas fa-wrench"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+    
+<script>
+    // To be added inside your initCharts function
+    const ctx = document.getElementById('occupancyChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['12pm', '2pm', '4pm', '6pm', '8pm', '10pm'],
+            datasets: [{
+                label: 'Arena Load',
+                data: [35, 55, 95, 100, 80, 45],
+                backgroundColor: (context) => {
+                    const value = context.dataset.data[context.dataIndex];
+                    return value > 90 ? '#ff4d00' : 'rgba(255, 77, 0, 0.2)';
+                },
+                borderRadius: 8,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { display: false },
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: '#94a3b8',
+                        font: { weight: '900', size: 9 }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+    <script>
+        let charts = {};
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const isOpen = sidebar.classList.contains('translate-x-0');
+            sidebar.classList.toggle('translate-x-0', !isOpen);
+            sidebar.classList.toggle('-translate-x-full', isOpen);
+            overlay.classList.toggle('hidden', isOpen);
+            setTimeout(() => overlay.classList.toggle('opacity-100', !isOpen), 10);
+        }
+
+        function switchTab(tabId, btn) {
+            const config = {
+                'analytics': { title: 'Combat <span class="text-primary">Data</span>', sub: 'Live Telemetry & Performance Logs' },
+                'bookings': { title: 'Tactical <span class="text-primary">Deployments</span>', sub: 'Scheduled Missions & Arena Heatmaps' },
+                'waivers': { title: 'Legal <span class="text-primary">Clearance</span>', sub: 'Safety Protocols & Compliance HUD' },
+                'armory': { title: 'Equipment <span class="text-primary">Armory</span>', sub: 'Weaponry & Gear Maintenance' }
+            };
+            
+            document.getElementById('tab-title').innerHTML = config[tabId].title;
+            document.getElementById('tab-subtitle').innerText = config[tabId].sub;
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            document.querySelectorAll('.tab-link').forEach(l => l.classList.remove('active'));
+            btn.classList.add('active');
+            
+            if (window.innerWidth < 1024) toggleSidebar();
+        }
+
+        function initCharts() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+            const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+
+            // Combat XP Line Chart
+            charts.xp = new Chart(document.getElementById('xpChart'), {
+                type: 'line',
+                data: {
+                    labels: ['W1', 'W2', 'W3', 'W4'],
+                    datasets: [{
+                        label: 'Combat Accuracy',
+                        data: [65, 82, 75, 95],
+                        borderColor: '#ff4d00',
+                        backgroundColor: 'rgba(255, 77, 0, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 4,
+                        pointBackgroundColor: '#ff4d00'
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { color: textColor }, grid: { color: gridColor } }, x: { ticks: { color: textColor }, grid: { display: false } } } }
+            });
+
+            // Arena proficiency Pie
+            charts.game = new Chart(document.getElementById('gameChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Paintball', 'Airsoft', 'Arcade'],
+                    datasets: [{
+                        data: [50, 30, 20],
+                        backgroundColor: ['#ff4d00', '#1a1a1a', '#475569'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { weight: 'bold' } } } }, cutout: '75%' }
+            });
+
+            // Occupancy Heatmap (Bar)
+            charts.occ = new Chart(document.getElementById('occupancyChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['12pm', '2pm', '4pm', '6pm', '8pm', '10pm'],
+                    datasets: [{
+                        label: 'Capacity',
+                        data: [40, 60, 95, 100, 85, 30],
+                        backgroundColor: '#ff4d00',
+                        borderRadius: 8
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { color: textColor }, grid: { color: gridColor } }, x: { ticks: { color: textColor }, grid: { display: false } } } }
+            });
+
+            // Waiver Gauge
+            charts.gauge = new Chart(document.getElementById('waiverGauge'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Complete', 'Pending'],
+                    datasets: [{
+                        data: [98, 2],
+                        backgroundColor: ['#22c55e', '#ff4d00'],
+                        circumference: 180,
+                        rotation: 270,
+                        borderWidth: 0
+                    }]
+                },
+                options: { plugins: { legend: { display: false } }, cutout: '85%' }
+            });
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            Object.values(charts).forEach(c => c.destroy());
+            initCharts();
+            updateIcons();
+        }
+
+        function updateIcons() {
+            document.getElementById('theme-icon').className = document.documentElement.classList.contains('dark') ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        window.onload = () => {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            initCharts();
+            updateIcons();
+        }
+    </script>
+</body>
+</html>
